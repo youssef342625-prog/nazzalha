@@ -1,0 +1,1 @@
+web: gunicorn -w 2 -t 300 app:app
