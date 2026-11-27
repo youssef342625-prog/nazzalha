@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0f1226">
+<title>نزّلها — نزّل أي فيديو برابطه</title>
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="icon" href="/icon-192.png">
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: system-ui, "Segoe UI", Tahoma, sans-serif;
+    background: linear-gradient(160deg, #0f1226, #1b1f3b 60%, #101430);
+    color: #f2f3fa; min-height: 100vh; padding: 24px 16px 48px;
+  }
+  .wrap { max-width: 480px; margin: 0 auto; }
+  .logo { text-align: center; margin: 28px 0 6px; }
+  .logo img { width: 84px; height: 84px; }
+  h1 { text-align: center; font-size: 26px; margin-bottom: 4px; }
+  .sub { text-align: center; color: #a8adce; font-size: 14px; margin-bottom: 28px; }
+  .card {
+    background: rgba(255,255,255,.06); border: 1px solid rgba(255,255,255,.09);
+    border-radius: 18px; padding: 18px; margin-bottom: 16px;
+  }
+  label { display: block; font-size: 14px; color: #c6cae6; margin-bottom: 8px; }
+  .row { display: flex; gap: 8px; }
+  input[type=url] {
+    flex: 1; background: rgba(0,0,0,.3); border: 1px solid rgba(255,255,255,.12);
+    border-radius: 12px; padding: 13px 14px; color: #fff; font-size: 15px; direction: ltr;
+  }
+  input[type=url]::placeholder { color: #7a7fa5; direction: rtl; }
+  button {
+    border: 0; border-radius: 12px; padding: 13px 20px; font-size: 15px; font-weight: 700;
+    cursor: pointer; font-family: inherit;
+  }
+  .btn-main { background: #6c5ce7; color: #fff; width: 100%; margin-top: 12px; font-size: 16px; }
+  .btn-main:disabled { opacity: .5; }
+  .btn-go { background: #00b894; color: #fff; width: 100%; margin-top: 12px; font-size: 17px; }
+  .status { font-size: 14px; color: #a8adce; text-align: center; min-height: 20px; margin-top: 10px; }
+  .err { color: #ff9a9a; }
+  .result { display: none; }
+  .result.show { display: block; }
+  .result img { width: 100%; border-radius: 12px; margin-bottom: 10px; background: #000; }
+  .r-title { font-size: 15px; font-weight: 700; margin-bottom: 4px; word-break: break-word; }
+  .r-meta { font-size: 13px; color: #a8adce; }
+  .note { font-size: 12.5px; color: #8f94bb; text-align: center; line-height: 1.9; margin-top: 22px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="logo"><img src="/icon-192.png" alt="نزّلها"></div>
+  <h1>نزّلها</h1>
+  <p class="sub">الصق رابط أي فيديو، ونزّله على موبايلك</p>
+
+  <div class="card">
+    <label for="url">رابط الفيديو</label>
+    <div class="row">
+      <input id="url" type="url" inputmode="url" placeholder="الصق الرابط هنا" autocomplete="off">
+    </div>
+    <button id="prep" class="btn-main" type="button">جهّز الفيديو ⬇️</button>
+    <div id="status" class="status"></div>
+  </div>
+
+  <div id="result" class="card result">
+    <img id="thumb" alt="" style="display:none">
+    <div id="rtitle" class="r-title"></div>
+    <div id="rmeta" class="r-meta"></div>
+    <button id="go" class="btn-go" type="button">نزّل الفيديو ⬇</button>
+  </div>
+
+  <p class="note">التطبيق ده للفيديوهات اللي تملكها أو معاك إذن تنزّلها.<br>
+    فيديوهات يوتيوب وتيك توك وإنستجرام ليها حقوق نشر، وبعضها ممكن مايتنزّلش.
+  </p>
+</div>
+
+<script>
+const urlIn = document.getElementById('url');
+const prep = document.getElementById('prep');
+const statusEl = document.getElementById('status');
+const result = document.getElementById('result');
+const thumb = document.getElementById('thumb');
+const rtitle = document.getElementById('rtitle');
+const rmeta = document.getElementById('rmeta');
+const go = document.getElementById('go');
+let readyUrl = null;
+
+function say(msg, isErr) {
+  statusEl.textContent = msg;
+  statusEl.className = 'status' + (isErr ? ' err' : '');
+}
+
+prep.addEventListener('click', async () => {
+  const url = urlIn.value.trim();
+  if (!url) { say('الصق الرابط الأول', true); return; }
+  prep.disabled = true; result.classList.remove('show');
+  say('بنجهّز الفيديو...');
+  try {
+    const r = await fetch('/api/info', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ url })
+    });
+    const d = await r.json();
+    if (!d.ok) { say(d.error || 'حصلت مشكلة، جرب تاني', true); return; }
+    readyUrl = url;
+    rtitle.textContent = d.title || 'فيديو';
+    let meta = [];
+    if (d.site) meta.push('من: ' + d.site);
+    if (d.duration) meta.push('المدة: ' + Math.round(d.duration / 60) + ' د');
+    if (d.size) meta.push('الحجم: ' + (d.size / 1048576).toFixed(1) + ' ميجا');
+    rmeta.textContent = meta.join(' • ');
+    if (d.thumbnail) { thumb.src = d.thumbnail; thumb.style.display = 'block'; }
+    else { thumb.style.display = 'none'; }
+    result.classList.add('show');
+    say('جاهز! دوس نزّل الفيديو');
+  } catch (e) {
+    say('مفيش نت أو السيرفر مش شغال', true);
+  } finally {
+    prep.disabled = false;
+  }
+});
+
+go.addEventListener('click', () => {
+  if (readyUrl) location.href = '/api/download?url=' + encodeURIComponent(readyUrl);
+});
+
+if ('serviceWorker' in navigator) navigator.serviceWorker.register('/sw.js').catch(() => {});
+</script>
+</body>
+</html>
