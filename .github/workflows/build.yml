@@ -13,10 +13,19 @@ jobs:
         with:
           distribution: temurin
           java-version: '17'
-      #- uses: android-actions/setup-android@v3
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.2'
+      - name: Keep one signing key forever
+        run: |
+          if [ ! -f keystore.jks ]; then
+            keytool -genkeypair -v -keystore keystore.jks -storetype PKCS12 -keyalg RSA -keysize 2048 -validity 10000 -alias nazzalha -storepass nazzalha2026 -keypass nazzalha2026 -dname "CN=Nazzalha, O=Nazzalha, L=Cairo, C=EG"
+            git config user.name "Nazzalha Bot"
+            git config user.email "nazzalha-bot@users.noreply.github.com"
+            git add keystore.jks
+            git commit -m "Add fixed signing keystore [skip ci]"
+            git push || true
+          fi
       - name: Write app files
         run: |
           mkdir -p app/src/main/java/com/nazzalha/app
@@ -29,6 +38,10 @@ jobs:
           cat > build.gradle <<'EOF'
           plugins { id 'com.android.application' version '8.2.2' apply false }
           EOF
+          cat > gradle.properties <<'EOF'
+          android.useAndroidX=true
+          org.gradle.jvmargs=-Xmx2048m -Dfile.encoding=UTF-8
+          EOF
           cat > app/build.gradle <<'EOF'
           plugins { id 'com.android.application' }
           android {
@@ -36,15 +49,35 @@ jobs:
               compileSdk 34
               defaultConfig {
                   applicationId 'com.nazzalha.app'
-                  minSdk 21
+                  minSdk 24
                   targetSdk 34
-                  versionCode 1
-                  versionName '1.0'
+                  versionCode 2
+                  versionName '2.0'
+                  ndk { abiFilters 'arm64-v8a' }
               }
+              signingConfigs {
+                  fixed {
+                      storeFile file('../keystore.jks')
+                      storePassword 'nazzalha2026'
+                      keyAlias 'nazzalha'
+                      keyPassword 'nazzalha2026'
+                  }
+              }
+              buildTypes {
+                  debug { signingConfig signingConfigs.fixed }
+                  release { signingConfig signingConfigs.fixed }
+              }
+              packaging { jniLibs { useLegacyPackaging true } }
               compileOptions {
                   sourceCompatibility JavaVersion.VERSION_17
                   targetCompatibility JavaVersion.VERSION_17
+                  encoding 'UTF-8'
               }
+              lint { abortOnError false }
+          }
+          dependencies {
+              implementation 'io.github.junkfood02.youtubedl-android:library:0.18.1'
+              implementation 'io.github.junkfood02.youtubedl-android:ffmpeg:0.18.1'
           }
           EOF
           cat > app/src/main/AndroidManifest.xml <<'EOF'
@@ -52,7 +85,7 @@ jobs:
           <manifest xmlns:android="http://schemas.android.com/apk/res/android">
               <uses-permission android:name="android.permission.INTERNET" />
               <uses-permission android:name="android.permission.WRITE_EXTERNAL_STORAGE" android:maxSdkVersion="28" />
-              <application android:label="Nazzalha" android:allowBackup="true" android:usesCleartextTraffic="true" android:theme="@android:style/Theme.Material.Light.NoActionBar">
+              <application android:label="Nazzalha" android:allowBackup="true" android:usesCleartextTraffic="true" android:extractNativeLibs="true" android:largeHeap="true" android:theme="@android:style/Theme.Material.Light.NoActionBar">
                   <activity android:name=".MainActivity" android:exported="true" android:launchMode="singleTop">
                       <intent-filter>
                           <action android:name="android.intent.action.MAIN" />
@@ -71,27 +104,49 @@ jobs:
           package com.nazzalha.app;
 
           import android.app.Activity;
-          import android.app.DownloadManager;
           import android.content.ClipData;
           import android.content.ClipboardManager;
+          import android.content.ContentValues;
           import android.content.Context;
           import android.content.Intent;
           import android.graphics.Color;
           import android.net.Uri;
+          import android.os.Build;
           import android.os.Bundle;
           import android.os.Environment;
+          import android.provider.MediaStore;
           import android.view.Gravity;
           import android.view.View;
-          import android.widget.Button;import android.widget.EditText;
+          import android.view.WindowManager;
+          import android.widget.Button;
+          import android.widget.EditText;
           import android.widget.LinearLayout;
           import android.widget.TextView;
-          import android.widget.Toast;
+
+          import com.yausername.ffmpeg.FFmpeg;
+          import com.yausername.youtubedl_android.YoutubeDL;
+          import com.yausername.youtubedl_android.YoutubeDLRequest;
+
+          import java.io.File;
+          import java.io.FileInputStream;
+          import java.io.FileOutputStream;
+          import java.io.InputStream;
+          import java.io.OutputStream;
           import java.util.regex.Matcher;
           import java.util.regex.Pattern;
 
+          import kotlin.Unit;
+          import kotlin.jvm.functions.Function3;
+
           public class MainActivity extends Activity {
+              private static final Pattern URL_PATTERN = Pattern.compile("https?://\\S+");
+
               private EditText input;
               private TextView status;
+              private Button go;
+              private Button update;
+              private volatile boolean engineReady = false;
+              private volatile boolean busy = false;
 
               @Override
               protected void onCreate(Bundle b) {
@@ -103,27 +158,26 @@ jobs:
                   root.setBackgroundColor(Color.WHITE);
 
                   TextView title = new TextView(this);
-                  title.setText("\u0646\u0632\u0651\u0644\u0647\u0627");
+                  title.setText("نزّلها");
                   title.setTextSize(30);
                   title.setTextColor(Color.rgb(20, 90, 160));
                   title.setGravity(Gravity.CENTER);
                   root.addView(title);
-
                   TextView hint = new TextView(this);
-                  hint.setText("\u0627\u0644\u0635\u0642 \u0631\u0627\u0628\u0637 \u0641\u064a\u062f\u064a\u0648 \u0645\u0628\u0627\u0634\u0631 (\u064a\u0646\u062a\u0647\u064a \u0628\u0640 mp4 \u0623\u0648 webm) \u0644\u0641\u064a\u062f\u064a\u0648 \u0645\u0644\u0643\u0643 \u0623\u0648 \u0639\u0646\u062f\u0643 \u062d\u0642\u0648\u0642\u0647.");
+                  hint.setText("الصق رابط فيديو من يوتيوب أو تيك توك أو انستجرام أو أي موقع، لفيديو ملكك أو عندك حقوقه.");
                   hint.setTextSize(16);
                   hint.setPadding(0, p, 0, p);
                   hint.setGravity(Gravity.CENTER);
                   root.addView(hint);
 
                   input = new EditText(this);
-                  input.setHint("https://example.com/video.mp4");
+                  input.setHint("https://...");
                   input.setSingleLine(false);
                   input.setMinLines(2);
                   root.addView(input);
 
                   Button paste = new Button(this);
-                  paste.setText("\u0644\u0635\u0642 \u0645\u0646 \u0627\u0644\u062d\u0627\u0641\u0638\u0629");
+                  paste.setText("لصق من الحافظة");
                   paste.setOnClickListener(new View.OnClickListener() {
                       public void onClick(View v) {
                           ClipboardManager cm = (ClipboardManager) getSystemService(Context.CLIPBOARD_SERVICE);
@@ -137,12 +191,23 @@ jobs:
                   });
                   root.addView(paste);
 
-                  Button go = new Button(this);
-                  go.setText("\u062a\u062d\u0645\u064a\u0644");
+                  go = new Button(this);
+                  go.setText("تحميل");
                   go.setOnClickListener(new View.OnClickListener() {
-                      public void onClick(View v) { startDownload(input.getText().toString()); }
+                      public void onClick(View v) {
+                          startDownload(input.getText().toString());
+                      }
                   });
                   root.addView(go);
+
+                  update = new Button(this);
+                  update.setText("تحديث المحرك (لو يوتيوب وقف)");
+                  update.setOnClickListener(new View.OnClickListener() {
+                      public void onClick(View v) {
+                          updateEngine();
+                      }
+                  });
+                  root.addView(update);
 
                   status = new TextView(this);
                   status.setTextSize(16);
@@ -152,7 +217,10 @@ jobs:
 
                   setContentView(root);
                   handleIntent(getIntent());
-              }@Override
+                  prepareEngine();
+              }
+
+              @Override
               protected void onNewIntent(Intent i) {
                   super.onNewIntent(i);
                   setIntent(i);
@@ -166,33 +234,197 @@ jobs:
                   }
               }
 
-              private void startDownload(String raw) {
-                  Matcher m = Pattern.compile("https?://\\S+").matcher(raw == null ? "" : raw);
-                  if (!m.find()) {
-                      status.setText("\u0645\u0641\u064a\u0634 \u0631\u0627\u0628\u0637 \u0635\u062d\u064a\u062d. \u0644\u0627\u0632\u0645 \u064a\u0628\u062f\u0623 \u0628\u0640 http \u0623\u0648 https");
+              private void prepareEngine() {
+                  setStatus("جاري تجهيز المحرك...");
+                  new Thread(new Runnable() {
+                      public void run() {
+                          try {
+                              ensureEngine();
+                              setStatus("جاهز. الصق الرابط واضغط تحميل.");
+                          } catch (Throwable t) {
+                              setStatus("المحرك مشتغلش: " + msg(t));
+                          }
+                      }
+                  }).start();
+              }
+
+              private void ensureEngine() throws Exception {
+              if (engineReady) return;
+                  YoutubeDL.getInstance().init(getApplicationContext());
+                  try {
+                      FFmpeg.getInstance().init(getApplicationContext());
+                  } catch (Throwable ignored) {
+                  }
+                  engineReady = true;
+              }
+
+              private void updateEngine() {
+                  if (busy) {
+                      setStatus("في عملية شغالة دلوقتي. استنى تخلص.");
                       return;
                   }
-                  String url = m.group();
-                  try {
-                      Uri uri = Uri.parse(url);
-                      String name = uri.getLastPathSegment();
-                      if (name == null || !name.contains(".")) {
-                          name = "video_" + System.currentTimeMillis() + ".mp4";
+                  busy = true;
+                  update.setEnabled(false);
+                  setStatus("جاري تحديث المحرك...");
+                  new Thread(new Runnable() {
+                      public void run() {
+                          try {
+                              ensureEngine();
+                              YoutubeDL.UpdateStatus s = YoutubeDL.getInstance()
+                                      .updateYoutubeDL(getApplicationContext(), YoutubeDL.UpdateChannel._STABLE);
+                              if (s == YoutubeDL.UpdateStatus.ALREADY_UP_TO_DATE) {
+                                  setStatus("المحرك محدّث خلاص.");
+                              } else {
+                                  setStatus("تم تحديث المحرك. جرّب التحميل تاني.");
+                              }
+                          } catch (Throwable t) {
+                              setStatus("التحديث فشل: " + msg(t));
+                          } finally {
+                              busy = false;
+                              runOnUiThread(new Runnable() {
+                                  public void run() {
+                                      update.setEnabled(true);
+                                  }
+                              });
+                          }
                       }
-                      name = name.replaceAll("[^A-Za-z0-9._-]", "_");
-                      DownloadManager.Request r = new DownloadManager.Request(uri);
-                      r.setTitle(name);
-                      r.setNotificationVisibility(DownloadManager.Request.VISIBILITY_VISIBLE_NOTIFY_COMPLETED);
-                      r.setAllowedOverMetered(true);
-                      r.setAllowedOverRoaming(true);
-                      r.setDestinationInExternalPublicDir(Environment.DIRECTORY_MOVIES, "Nazzalha/" + name);
-                      DownloadManager dm = (DownloadManager) getSystemService(Context.DOWNLOAD_SERVICE);
-                      dm.enqueue(r);
-                      status.setText("\u0628\u062f\u0623 \u0627\u0644\u062a\u062d\u0645\u064a\u0644. \u0634\u0648\u0641 \u0627\u0644\u0625\u0634\u0639\u0627\u0631\u0627\u062a. \u0647\u062a\u0644\u0627\u0642\u064a\u0647 \u0641\u064a Movies/Nazzalha\n" + name);
-                      Toast.makeText(this, "OK", Toast.LENGTH_SHORT).show();
-                  } catch (Exception e) {
-                      status.setText("\u062d\u0635\u0644\u062a \u0645\u0634\u0643\u0644\u0629: " + e.getMessage());
+                  }).start();
+              }
+
+              private void startDownload(String raw) {
+                  final String url = firstUrl(raw);
+                  if (url == null) {
+                      setStatus("مفيش رابط صحيح. لازم يبدأ بـ http أو https");
+                      return;
                   }
+                  if (busy) {
+                      setStatus("في عملية شغالة دلوقتي. استنى تخلص.");
+                      return;
+                  }
+                  busy = true;
+                  go.setEnabled(false);
+                  getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
+                  setStatus("جاري التحضير...");
+                  new Thread(new Runnable() {
+                      public void run() {
+                          try {
+                              ensureEngine();
+                              File base = getExternalFilesDir(null);
+                              if (base == null) base = getFilesDir();
+                              final File outDir = new File(base, "nazzalha");
+                              if (!outDir.exists()) outDir.mkdirs();
+                              clear(outDir);
+                              YoutubeDLRequest req = new YoutubeDLRequest(url);
+                              req.addOption("-o", outDir.getAbsolutePath() + "/%(title).80s.%(ext)s");
+                              req.addOption("-f", "bv*+ba/b");
+                              req.addOption("--merge-output-format", "mp4");
+                              req.addOption("--no-mtime");
+                              req.addOption("--no-playlist");
+                              YoutubeDL.getInstance().execute(req, "nazzalha", new Function3<Float, Long, String, Unit>() {
+                              @Override
+                                  public Unit invoke(Float progress, Long eta, String line) {
+                                      int pc = progress == null ? 0 : Math.round(progress);
+                                      String txt = "التحميل: " + pc + "%";
+                                      if (eta != null && eta > 0) txt = txt + " - باقي " + eta + " ث";
+                                      setStatus(txt);
+                                      return Unit.INSTANCE;
+                                  }
+                              });
+                              File done = newest(outDir);
+                              if (done == null) {
+                                  setStatus("خلص من غير ما ينزل ملف. جرّب رابط تاني.");
+                              } else {
+                                  setStatus("بنحفظ الملف...");
+                                  String where = publish(done);
+                                  setStatus("تم. الملف في " + where + "\n" + done.getName());
+                              }
+                          } catch (Throwable t) {
+                              setStatus("فشل التحميل: " + msg(t));
+                          } finally {
+                              busy = false;
+                              runOnUiThread(new Runnable() {
+                                  public void run() {
+                                      go.setEnabled(true);
+                                      getWindow().clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
+                                  }
+                              });
+                          }
+                      }
+                  }).start();
+              }
+
+              private String publish(File f) throws Exception {
+                  String name = f.getName();
+                  String mime = name.endsWith(".webm") ? "video/webm" : "video/mp4";
+                  if (Build.VERSION.SDK_INT >= 29) {
+                      ContentValues v = new ContentValues();
+                      v.put(MediaStore.MediaColumns.DISPLAY_NAME, name);
+                      v.put(MediaStore.MediaColumns.MIME_TYPE, mime);
+                      v.put(MediaStore.MediaColumns.RELATIVE_PATH, Environment.DIRECTORY_MOVIES + "/Nazzalha");
+                      Uri uri = getContentResolver().insert(MediaStore.Video.Media.EXTERNAL_CONTENT_URI, v);
+                      if (uri == null) throw new Exception("مش قادر أكتب في مجلد الأفلام");
+                      OutputStream os = getContentResolver().openOutputStream(uri);
+                      if (os == null) throw new Exception("مش قادر أكتب في مجلد الأفلام");
+                      copy(f, os);
+                      return "الأفلام/Nazzalha";
+                  }
+                  File dir = new File(Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_MOVIES), "Nazzalha");
+                  if (!dir.exists()) dir.mkdirs();
+                  File dest = new File(dir, name);
+                  OutputStream os = new FileOutputStream(dest);
+                  copy(f, os);
+                  return dest.getAbsolutePath();
+              }
+
+              private void copy(File src, OutputStream os) throws Exception {
+                  InputStream is = new FileInputStream(src);
+                  try {
+                      byte[] buf = new byte[8192];
+                      int n;
+                      while ((n = is.read(buf)) > 0) os.write(buf, 0, n);
+                      os.flush();
+                  } finally {
+                  try { is.close(); } catch (Exception ignored) {}
+                      try { os.close(); } catch (Exception ignored) {}
+                  }
+              }
+
+              private void clear(File dir) {
+                  File[] fs = dir.listFiles();
+                  if (fs == null) return;
+                  for (int i = 0; i < fs.length; i++) fs[i].delete();
+              }
+
+              private File newest(File dir) {
+                  File[] fs = dir.listFiles();
+                  if (fs == null) return null;
+                  File best = null;
+                  for (int i = 0; i < fs.length; i++) {
+                      if (fs[i].isFile() && fs[i].length() > 0 && (best == null || fs[i].length() > best.length())) {
+                          best = fs[i];
+                      }
+                  }
+                  return best;
+              }
+
+              private String firstUrl(String raw) {
+                  if (raw == null) return null;
+                  Matcher m = URL_PATTERN.matcher(raw);
+                  return m.find() ? m.group() : null;
+              }
+
+              private void setStatus(final String s) {
+                  runOnUiThread(new Runnable() {
+                      public void run() {
+                          if (status != null) status.setText(s);
+                      }
+                  });
+              }
+
+              private String msg(Throwable t) {
+                  String s = t.getMessage();
+                  if (s == null || s.length() == 0) s = t.getClass().getSimpleName();
+                  return s.length() > 300 ? s.substring(0, 300) : s;
               }
           }
           EOF
@@ -206,7 +438,7 @@ jobs:
         run: |
           cp app/build/outputs/apk/debug/app-debug.apk Nazzalha.apk
           gh release delete latest --yes --cleanup-tag || true
-          gh release create latest Nazzalha.apk --title "Nazzalha APK" --notes "Download Nazzalha.apk below, then install it."
+          gh release create latest Nazzalha.apk --title "Nazzalha APK" --notes "Nazzalha 2.0. If the old Nazzalha is still installed, uninstall it once, then install this. After that, updates install over the old version."
       - uses: actions/upload-artifact@v4
         with:
           name: Nazzalha-apk
