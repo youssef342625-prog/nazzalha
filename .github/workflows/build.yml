@@ -214,6 +214,8 @@ jobs:
                   status.setPadding(0, p, 0, 0);
                   status.setGravity(Gravity.CENTER);
                   root.addView(status);
+                  TextView by = new TextView(this); by.setText("Made by Youssef"); by.setGravity(Gravity.CENTER | Gravity.BOTTOM); by.setTextColor(Color.GRAY); root.addView(by, new LinearLayout.LayoutParams(-1, 0, 1f));
+                  TextView dua = new TextView(this); dua.setText("ولا تستخدمه فيما لا يرضي الله"); dua.setGravity(Gravity.CENTER | Gravity.BOTTOM); dua.setTextColor(Color.GRAY); root.addView(dua, new LinearLayout.LayoutParams(-1, -2));
 
                   setContentView(root);
                   handleIntent(getIntent());
