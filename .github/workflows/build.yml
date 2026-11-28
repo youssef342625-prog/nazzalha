@@ -51,8 +51,8 @@ jobs:
                   applicationId 'com.nazzalha.app'
                   minSdk 24
                   targetSdk 34
-                  versionCode 3
-                  versionName '3.0'
+                  versionCode 4
+                  versionName '3.1'
                   ndk { abiFilters 'arm64-v8a' }
               }
               signingConfigs {
@@ -109,7 +109,10 @@ jobs:
           import android.content.ContentValues;
           import android.content.Context;
           import android.content.Intent;
-          import android.graphics.Color;
+          import android.content.res.ColorStateList;
+import android.graphics.Canvas;
+import android.graphics.Color;
+import android.graphics.Paint;
           import android.net.Uri;
           import android.os.Build;
           import android.os.Bundle;
@@ -168,7 +171,7 @@ jobs:
                   TextView title = new TextView(this);
                   title.setText("نزّلها");
                   title.setTextSize(30);
-                  title.setTextColor(Color.rgb(20, 90, 160));
+                  title.setTextColor(Color.BLACK);
                   title.setGravity(Gravity.CENTER);
                   root.addView(title);
                   TextView hint = new TextView(this);
@@ -270,7 +273,27 @@ jobs:
                   TextView by = new TextView(this); by.setText("Made by Youssef"); by.setGravity(Gravity.CENTER | Gravity.BOTTOM); by.setTextColor(Color.GRAY); root.addView(by, new LinearLayout.LayoutParams(-1, 0, 1f));
                   TextView dua = new TextView(this); dua.setText("ولا تستخدمه فيما لا يرضي الله"); dua.setGravity(Gravity.CENTER | Gravity.BOTTOM); dua.setTextColor(Color.GRAY); root.addView(dua, new LinearLayout.LayoutParams(-1, -2));
 
-                  setContentView(root);
+                  AnimView anim = new AnimView(this);
+int ah = (int) (90 * getResources().getDisplayMetrics().density);
+root.addView(anim, 1, new LinearLayout.LayoutParams(-1, ah));
+input.getBackground().mutate().setTint(Color.BLACK);
+for (int i = 0; i < root.getChildCount(); i++) {
+    View ch = root.getChildAt(i);
+    if (ch instanceof Button) {
+        ch.setBackgroundColor(Color.BLACK);
+        ((Button) ch).setTextColor(Color.WHITE);
+    }
+    if (ch instanceof RadioGroup) {
+        RadioGroup rg = (RadioGroup) ch;
+        for (int j = 0; j < rg.getChildCount(); j++) {
+            View rb = rg.getChildAt(j);
+            if (rb instanceof RadioButton) {
+                ((RadioButton) rb).setButtonTintList(ColorStateList.valueOf(Color.BLACK));
+            }
+        }
+    }
+}
+setContentView(root);
                   handleIntent(getIntent());
                   prepareEngine();
               }
@@ -500,8 +523,48 @@ jobs:
                   String s = t.getMessage();
                   if (s == null || s.length() == 0) s = t.getClass().getSimpleName();
                   return s.length() > 300 ? s.substring(0, 300) : s;
-              }
-          }
+              private static class AnimView extends View {
+    private final Paint p = new Paint(Paint.ANTI_ALIAS_FLAG);
+    private int frame = 0;
+    private final Runnable tick = new Runnable() {
+        public void run() {
+            frame = (frame + 1) % 40;
+            invalidate();
+            postDelayed(this, 50);
+        }
+    };
+    public AnimView(Context c) {
+        super(c);
+        p.setColor(Color.BLACK);
+        p.setStrokeWidth(6f);
+    }
+    protected void onAttachedToWindow() {
+        super.onAttachedToWindow();
+        postDelayed(tick, 50);
+    }
+    protected void onDetachedFromWindow() {
+        removeCallbacks(tick);
+        super.onDetachedFromWindow();
+    }
+    protected void onDraw(Canvas c) {
+        int w = getWidth();
+        int h = getHeight();
+        float cx = w / 2f;
+        float tray = h * 0.72f;
+        float y = (frame / 40f) * (tray - 30);
+        p.setStyle(Paint.Style.STROKE);
+        c.drawLine(cx, y, cx, y + 24, p);
+        c.drawLine(cx - 14, y + 12, cx, y + 26, p);
+        c.drawLine(cx + 14, y + 12, cx, y + 26, p);
+        c.drawLine(cx - 50, tray + 26, cx + 50, tray + 26, p);
+        c.drawLine(cx - 50, tray + 26, cx - 50, tray + 10, p);
+        c.drawLine(cx + 50, tray + 26, cx + 50, tray + 10, p);
+        float prog = frame / 40f;
+        p.setStyle(Paint.Style.FILL);
+        c.drawRect(cx - 50, tray + 34, cx - 50 + 100 * prog, tray + 40, p);
+    }
+}
+}
           EOF
       - run: mkdir -p app/src/main/res/mipmap-xxxhdpi && cp icon-512.png app/src/main/res/mipmap-xxxhdpi/ic_launcher.png && sed -i 's|<application |<application android:icon="@mipmap/ic_launcher" |' app/src/main/AndroidManifest.xml
       - name: Build APK
