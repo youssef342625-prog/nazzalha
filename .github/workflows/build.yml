@@ -399,7 +399,7 @@ jobs:
                                   try {
                                       setStatus("بنشيل الصوت من الفيديو...");
                                       File mute = new File(outDir, "mute_" + done.getName());
-                                      int rc = FFmpeg.getInstance().execute(new String[]{"-y", "-i", done.getAbsolutePath(), "-c", "copy", "-an", mute.getAbsolutePath()});
+                                      int rc = 1;
                                       if (rc == 0 && mute.exists() && mute.length() > 0) {
                                           done.delete();
                                           done = mute;
