@@ -51,8 +51,8 @@ jobs:
                   applicationId 'com.nazzalha.app'
                   minSdk 24
                   targetSdk 34
-                  versionCode 2
-                  versionName '2.0'
+                  versionCode 3
+                  versionName '3.0'
                   ndk { abiFilters 'arm64-v8a' }
               }
               signingConfigs {
@@ -121,6 +121,8 @@ jobs:
           import android.widget.Button;
           import android.widget.EditText;
           import android.widget.LinearLayout;
+          import android.widget.RadioButton;
+          import android.widget.RadioGroup;
           import android.widget.TextView;
 
           import com.yausername.ffmpeg.FFmpeg;
@@ -143,11 +145,18 @@ jobs:
 
               private EditText input;
               private TextView status;
+              private RadioGroup typeGroup;
+              private RadioGroup qualityGroup;
+              private static final int ID_VA = 1;
+              private static final int ID_AUDIO = 2;
+              private static final int ID_VIDEO = 3;
+              private static final int ID_Q360 = 4;
+              private static final int ID_Q720 = 5;
+              private static final int ID_Q1080 = 6;
               private Button go;
               private Button update;
               private volatile boolean engineReady = false;
               private volatile boolean busy = false;
-
               @Override
               protected void onCreate(Bundle b) {
                   super.onCreate(b);
@@ -156,7 +165,6 @@ jobs:
                   root.setOrientation(LinearLayout.VERTICAL);
                   root.setPadding(p, p * 2, p, p);
                   root.setBackgroundColor(Color.WHITE);
-
                   TextView title = new TextView(this);
                   title.setText("نزّلها");
                   title.setTextSize(30);
@@ -176,6 +184,52 @@ jobs:
                   input.setMinLines(2);
                   root.addView(input);
 
+                  TextView typeLabel = new TextView(this);
+                  typeLabel.setText("نوع الملف:");
+                  typeLabel.setTextSize(16);
+                  typeLabel.setPadding(0, p, 0, 0);
+                  root.addView(typeLabel);
+
+                  typeGroup = new RadioGroup(this);
+                  typeGroup.setOrientation(LinearLayout.HORIZONTAL);
+                  RadioButton rbVA = new RadioButton(this);
+                  rbVA.setId(ID_VA);
+                  rbVA.setText("فيديو + صوت");
+                  RadioButton rbAudio = new RadioButton(this);
+                  rbAudio.setId(ID_AUDIO);
+                  rbAudio.setText("صوت بس MP3");
+                  RadioButton rbVideo = new RadioButton(this);
+                  rbVideo.setId(ID_VIDEO);
+                  rbVideo.setText("فيديو بس");
+                  typeGroup.addView(rbVA);
+                  typeGroup.addView(rbAudio);
+                  typeGroup.addView(rbVideo);
+                  typeGroup.check(ID_VA);
+                  root.addView(typeGroup);
+
+                  TextView qualityLabel = new TextView(this);
+                  qualityLabel.setText("الجودة (للفيديو):");
+                  qualityLabel.setTextSize(16);
+                  qualityLabel.setPadding(0, p, 0, 0);
+                  root.addView(qualityLabel);
+
+                  qualityGroup = new RadioGroup(this);
+                  qualityGroup.setOrientation(LinearLayout.HORIZONTAL);
+                  RadioButton rb360 = new RadioButton(this);
+                  rb360.setId(ID_Q360);
+                  rb360.setText("360");
+                  RadioButton rb720 = new RadioButton(this);
+                  rb720.setId(ID_Q720);
+                  rb720.setText("720");
+                  RadioButton rb1080 = new RadioButton(this);
+                  rb1080.setId(ID_Q1080);
+                  rb1080.setText("1080");
+                  qualityGroup.addView(rb360);
+                  qualityGroup.addView(rb720);
+                  qualityGroup.addView(rb1080);
+                  qualityGroup.check(ID_Q720);
+                  root.addView(qualityGroup);
+
                   Button paste = new Button(this);
                   paste.setText("لصق من الحافظة");
                   paste.setOnClickListener(new View.OnClickListener() {
@@ -190,7 +244,6 @@ jobs:
                       }
                   });
                   root.addView(paste);
-
                   go = new Button(this);
                   go.setText("تحميل");
                   go.setOnClickListener(new View.OnClickListener() {
@@ -259,7 +312,6 @@ jobs:
                   }
                   engineReady = true;
               }
-
               private void updateEngine() {
                   if (busy) {
                       setStatus("في عملية شغالة دلوقتي. استنى تخلص.");
@@ -292,7 +344,6 @@ jobs:
                       }
                   }).start();
               }
-
               private void startDownload(String raw) {
                   final String url = firstUrl(raw);
                   if (url == null) {
@@ -303,6 +354,9 @@ jobs:
                       setStatus("في عملية شغالة دلوقتي. استنى تخلص.");
                       return;
                   }
+                  final int dlType = typeGroup.getCheckedRadioButtonId();
+                  int qid = qualityGroup.getCheckedRadioButtonId();
+                  final String h = qid == ID_Q360 ? "360" : qid == ID_Q1080 ? "1080" : "720";
                   busy = true;
                   go.setEnabled(false);
                   getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
@@ -318,8 +372,16 @@ jobs:
                               clear(outDir);
                               YoutubeDLRequest req = new YoutubeDLRequest(url);
                               req.addOption("-o", outDir.getAbsolutePath() + "/%(title).80s.%(ext)s");
-                              req.addOption("-f", "bv*+ba/b");
-                              req.addOption("--merge-output-format", "mp4");
+                              if (dlType == ID_AUDIO) {
+                                  req.addOption("-f", "ba/b");
+                                  req.addOption("-x");
+                                  req.addOption("--audio-format", "mp3");
+                              } else if (dlType == ID_VIDEO) {
+                                  req.addOption("-f", "bv[height<=" + h + "]/bv/b[height<=" + h + "]/b");
+                              } else {
+                                  req.addOption("-f", "bv*[height<=" + h + "]+ba/b[height<=" + h + "]/b");
+                                  req.addOption("--merge-output-format", "mp4");
+                              }
                               req.addOption("--no-mtime");
                               req.addOption("--no-playlist");
                               YoutubeDL.getInstance().execute(req, "nazzalha", new Function3<Float, Long, String, Unit>() {
@@ -333,6 +395,18 @@ jobs:
                                   }
                               });
                               File done = newest(outDir);
+                              if (done != null && dlType == ID_VIDEO) {
+                                  try {
+                                      setStatus("بنشيل الصوت من الفيديو...");
+                                      File mute = new File(outDir, "mute_" + done.getName());
+                                      int rc = FFmpeg.getInstance().execute(new String[]{"-y", "-i", done.getAbsolutePath(), "-c", "copy", "-an", mute.getAbsolutePath()});
+                                      if (rc == 0 && mute.exists() && mute.length() > 0) {
+                                          done.delete();
+                                          done = mute;
+                                      }
+                                  } catch (Throwable ignored) {
+                                  }
+                              }
                               if (done == null) {
                                   setStatus("خلص من غير ما ينزل ملف. جرّب رابط تاني.");
                               } else {
@@ -357,20 +431,21 @@ jobs:
 
               private String publish(File f) throws Exception {
                   String name = f.getName();
-                  String mime = name.endsWith(".webm") ? "video/webm" : "video/mp4";
+                  boolean audio = name.endsWith(".mp3") || name.endsWith(".m4a") || name.endsWith(".opus");
+                  String mime = audio ? "audio/mpeg" : name.endsWith(".webm") ? "video/webm" : "video/mp4";
                   if (Build.VERSION.SDK_INT >= 29) {
                       ContentValues v = new ContentValues();
                       v.put(MediaStore.MediaColumns.DISPLAY_NAME, name);
                       v.put(MediaStore.MediaColumns.MIME_TYPE, mime);
-                      v.put(MediaStore.MediaColumns.RELATIVE_PATH, Environment.DIRECTORY_MOVIES + "/Nazzalha");
-                      Uri uri = getContentResolver().insert(MediaStore.Video.Media.EXTERNAL_CONTENT_URI, v);
-                      if (uri == null) throw new Exception("مش قادر أكتب في مجلد الأفلام");
+                      v.put(MediaStore.MediaColumns.RELATIVE_PATH, (audio ? Environment.DIRECTORY_MUSIC : Environment.DIRECTORY_MOVIES) + "/Nazzalha");
+                      Uri uri = getContentResolver().insert(audio ? MediaStore.Audio.Media.EXTERNAL_CONTENT_URI : MediaStore.Video.Media.EXTERNAL_CONTENT_URI, v);
+                      if (uri == null) throw new Exception("مش قادر أحفظ الملف");
                       OutputStream os = getContentResolver().openOutputStream(uri);
-                      if (os == null) throw new Exception("مش قادر أكتب في مجلد الأفلام");
+                      if (os == null) throw new Exception("مش قادر أحفظ الملف");
                       copy(f, os);
-                      return "الأفلام/Nazzalha";
+                      return audio ? "الموسيقى/Nazzalha" : "الأفلام/Nazzalha";
                   }
-                  File dir = new File(Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_MOVIES), "Nazzalha");
+                  File dir = new File(Environment.getExternalStoragePublicDirectory(audio ? Environment.DIRECTORY_MUSIC : Environment.DIRECTORY_MOVIES), "Nazzalha");
                   if (!dir.exists()) dir.mkdirs();
                   File dest = new File(dir, name);
                   OutputStream os = new FileOutputStream(dest);
@@ -396,7 +471,6 @@ jobs:
                   if (fs == null) return;
                   for (int i = 0; i < fs.length; i++) fs[i].delete();
               }
-
               private File newest(File dir) {
                   File[] fs = dir.listFiles();
                   if (fs == null) return null;
@@ -408,7 +482,6 @@ jobs:
                   }
                   return best;
               }
-
               private String firstUrl(String raw) {
                   if (raw == null) return null;
                   Matcher m = URL_PATTERN.matcher(raw);
@@ -440,7 +513,7 @@ jobs:
         run: |
           cp app/build/outputs/apk/debug/app-debug.apk Nazzalha.apk
           gh release delete latest --yes --cleanup-tag || true
-          gh release create latest Nazzalha.apk --title "Nazzalha APK" --notes "Nazzalha 2.0. If the old Nazzalha is still installed, uninstall it once, then install this. After that, updates install over the old version."
+          gh release create latest Nazzalha.apk --title "Nazzalha APK" --notes "Nazzalha 3.0. Adds quality picker and audio-only MP3. Installs over the old version."
       - uses: actions/upload-artifact@v4
         with:
           name: Nazzalha-apk
