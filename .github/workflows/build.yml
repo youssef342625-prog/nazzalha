@@ -196,6 +196,7 @@ jobs:
               }
           }
           EOF
+      - run: mkdir -p app/src/main/res/mipmap-xxxhdpi && cp icon-512.png app/src/main/res/mipmap-xxxhdpi/ic_launcher.png && sed -i 's|<application |<application android:icon="@mipmap/ic_launcher" |' app/src/main/AndroidManifest.xml
       - name: Build APK
         run: gradle --no-daemon assembleDebug
       - name: Publish release
