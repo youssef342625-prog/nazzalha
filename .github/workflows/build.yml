@@ -110,9 +110,9 @@ jobs:
           import android.content.Context;
           import android.content.Intent;
           import android.content.res.ColorStateList;
-import android.graphics.Canvas;
-import android.graphics.Color;
-import android.graphics.Paint;
+          import android.graphics.Canvas;
+          import android.graphics.Color;
+          import android.graphics.Paint;
           import android.net.Uri;
           import android.os.Build;
           import android.os.Bundle;
@@ -274,25 +274,26 @@ import android.graphics.Paint;
                   TextView dua = new TextView(this); dua.setText("ولا تستخدمه فيما لا يرضي الله"); dua.setGravity(Gravity.CENTER | Gravity.BOTTOM); dua.setTextColor(Color.GRAY); root.addView(dua, new LinearLayout.LayoutParams(-1, -2));
 
                   AnimView anim = new AnimView(this);
-int ah = (int) (90 * getResources().getDisplayMetrics().density);
-root.addView(anim, 1, new LinearLayout.LayoutParams(-1, ah));
-input.getBackground().mutate().setTint(Color.BLACK);
-for (int i = 0; i < root.getChildCount(); i++) {
-    View ch = root.getChildAt(i);
-    if (ch instanceof Button) {
-        ch.setBackgroundColor(Color.BLACK);
-        ((Button) ch).setTextColor(Color.WHITE);
-    }
-    if (ch instanceof RadioGroup) {
-        RadioGroup rg = (RadioGroup) ch;
-        for (int j = 0; j < rg.getChildCount(); j++) {
-            View rb = rg.getChildAt(j);
-            if (rb instanceof RadioButton) {
-                ((RadioButton) rb).setButtonTintList(ColorStateList.valueOf(Color.BLACK));
-            }
-        }
-    }
-}
+                  int ah = (int) (90 * getResources().getDisplayMetrics().density);
+                  root.addView(anim, 1, new LinearLayout.LayoutParams(-1, ah));
+                  input.getBackground().mutate().setTint(Color.BLACK);
+                  for (int i = 0; i < root.getChildCount(); i++) {
+                      View ch = root.getChildAt(i);
+                      if (ch instanceof Button) {
+                          ch.setBackgroundColor(Color.BLACK);
+                          ((Button) ch).setTextColor(Color.WHITE);
+                      }
+                      if (ch instanceof RadioGroup) {
+                          RadioGroup rg = (RadioGroup) ch;
+                          for (int j = 0; j < rg.getChildCount(); j++) {
+                              View rb = rg.getChildAt(j);
+                              if (rb instanceof RadioButton) {
+                                  ((RadioButton) rb).setButtonTintList(ColorStateList.valueOf(Color.BLACK));
+                              }
+                          }
+                      }
+                  }
+                  setContentView(root);
 setContentView(root);
                   handleIntent(getIntent());
                   prepareEngine();
@@ -523,45 +524,50 @@ setContentView(root);
                   String s = t.getMessage();
                   if (s == null || s.length() == 0) s = t.getClass().getSimpleName();
                   return s.length() > 300 ? s.substring(0, 300) : s;
+              }
+
               private static class AnimView extends View {
-    private final Paint p = new Paint(Paint.ANTI_ALIAS_FLAG);
-    private int frame = 0;
-    private final Runnable tick = new Runnable() {
-        public void run() {
-            frame = (frame + 1) % 40;
-            invalidate();
-            postDelayed(this, 50);
-        }
-    };
-    public AnimView(Context c) {
-        super(c);
-        p.setColor(Color.BLACK);
-        p.setStrokeWidth(6f);
-    }
-    protected void onAttachedToWindow() {
-        super.onAttachedToWindow();
-        postDelayed(tick, 50);
-    }
-    protected void onDetachedFromWindow() {
-        removeCallbacks(tick);
-        super.onDetachedFromWindow();
-    }
-    protected void onDraw(Canvas c) {
-        int w = getWidth();
-        int h = getHeight();
-        float cx = w / 2f;
-        float tray = h * 0.72f;
-        float y = (frame / 40f) * (tray - 30);
-        p.setStyle(Paint.Style.STROKE);
-        c.drawLine(cx, y, cx, y + 24, p);
-        c.drawLine(cx - 14, y + 12, cx, y + 26, p);
-        c.drawLine(cx + 14, y + 12, cx, y + 26, p);
-        c.drawLine(cx - 50, tray + 26, cx + 50, tray + 26, p);
-        c.drawLine(cx - 50, tray + 26, cx - 50, tray + 10, p);
-        c.drawLine(cx + 50, tray + 26, cx + 50, tray + 10, p);
-        float prog = frame / 40f;
-        p.setStyle(Paint.Style.FILL);
-        c.drawRect(cx - 50, tray + 34, cx - 50 + 100 * prog, tray + 40, p);
+                  private final Paint p = new Paint(Paint.ANTI_ALIAS_FLAG);
+                  private int frame = 0;
+                  private final Runnable tick = new Runnable() {
+                      public void run() {
+                          frame = (frame + 1) % 40;
+                          invalidate();
+                          postDelayed(this, 50);
+                      }
+                  };
+                  public AnimView(Context c) {
+                      super(c);
+                      p.setColor(Color.BLACK);
+                      p.setStrokeWidth(6f);
+                  }
+                  protected void onAttachedToWindow() {
+                      super.onAttachedToWindow();
+                      postDelayed(tick, 50);
+                  }
+                  protected void onDetachedFromWindow() {
+                      removeCallbacks(tick);
+                      super.onDetachedFromWindow();
+                  }
+                  protected void onDraw(Canvas c) {
+                      int w = getWidth();
+                      int h = getHeight();
+                      float cx = w / 2f;
+                      float tray = h * 0.72f;
+                      float y = (frame / 40f) * (tray - 30);
+                      p.setStyle(Paint.Style.STROKE);
+                      c.drawLine(cx, y, cx, y + 24, p);
+                      c.drawLine(cx - 14, y + 12, cx, y + 26, p);
+                      c.drawLine(cx + 14, y + 12, cx, y + 26, p);
+                      c.drawLine(cx - 50, tray + 26, cx + 50, tray + 26, p);
+                      c.drawLine(cx - 50, tray + 26, cx - 50, tray + 10, p);
+                      c.drawLine(cx + 50, tray + 26, cx + 50, tray + 10, p);
+                      float prog = frame / 40f;
+                      p.setStyle(Paint.Style.FILL);
+                      c.drawRect(cx - 50, tray + 34, cx - 50 + 100 * prog, tray + 40, p);
+                  }
+              }
+          }
     }
 }
 }
