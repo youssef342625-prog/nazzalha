@@ -1,0 +1,210 @@
+name: Build Nazzalha APK
+on:
+  push:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: android-actions/setup-android@v3
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.2'
+      - name: Write app files
+        run: |
+          mkdir -p app/src/main/java/com/nazzalha/app
+          cat > settings.gradle <<'EOF'
+          pluginManagement { repositories { google(); mavenCentral(); gradlePluginPortal() } }
+          dependencyResolutionManagement { repositories { google(); mavenCentral() } }
+          rootProject.name = 'Nazzalha'
+          include ':app'
+          EOF
+          cat > build.gradle <<'EOF'
+          plugins { id 'com.android.application' version '8.2.2' apply false }
+          EOF
+          cat > app/build.gradle <<'EOF'
+          plugins { id 'com.android.application' }
+          android {
+              namespace 'com.nazzalha.app'
+              compileSdk 34
+              defaultConfig {
+                  applicationId 'com.nazzalha.app'
+                  minSdk 21
+                  targetSdk 34
+                  versionCode 1
+                  versionName '1.0'
+              }
+              compileOptions {
+                  sourceCompatibility JavaVersion.VERSION_17
+                  targetCompatibility JavaVersion.VERSION_17
+              }
+          }
+          EOF
+          cat > app/src/main/AndroidManifest.xml <<'EOF'
+          <?xml version="1.0" encoding="utf-8"?>
+          <manifest xmlns:android="http://schemas.android.com/apk/res/android">
+              <uses-permission android:name="android.permission.INTERNET" />
+              <uses-permission android:name="android.permission.WRITE_EXTERNAL_STORAGE" android:maxSdkVersion="28" />
+              <application android:label="Nazzalha" android:allowBackup="true" android:usesCleartextTraffic="true" android:theme="@android:style/Theme.Material.Light.NoActionBar">
+                  <activity android:name=".MainActivity" android:exported="true" android:launchMode="singleTop">
+                      <intent-filter>
+                          <action android:name="android.intent.action.MAIN" />
+                          <category android:name="android.intent.category.LAUNCHER" />
+                      </intent-filter>
+                      <intent-filter>
+                          <action android:name="android.intent.action.SEND" />
+                          <category android:name="android.intent.category.DEFAULT" />
+                          <data android:mimeType="text/plain" />
+                      </intent-filter>
+                  </activity>
+              </application>
+          </manifest>
+          EOF
+          cat > app/src/main/java/com/nazzalha/app/MainActivity.java <<'EOF'
+          package com.nazzalha.app;
+
+          import android.app.Activity;
+          import android.app.DownloadManager;
+          import android.content.ClipData;
+          import android.content.ClipboardManager;
+          import android.content.Context;
+          import android.content.Intent;
+          import android.graphics.Color;
+          import android.net.Uri;
+          import android.os.Bundle;
+          import android.os.Environment;
+          import android.view.Gravity;
+          import android.view.View;
+          import android.widget.Button;import android.widget.EditText;
+          import android.widget.LinearLayout;
+          import android.widget.TextView;
+          import android.widget.Toast;
+          import java.util.regex.Matcher;
+          import java.util.regex.Pattern;
+
+          public class MainActivity extends Activity {
+              private EditText input;
+              private TextView status;
+
+              @Override
+              protected void onCreate(Bundle b) {
+                  super.onCreate(b);
+                  int p = (int) (20 * getResources().getDisplayMetrics().density);
+                  LinearLayout root = new LinearLayout(this);
+                  root.setOrientation(LinearLayout.VERTICAL);
+                  root.setPadding(p, p * 2, p, p);
+                  root.setBackgroundColor(Color.WHITE);
+
+                  TextView title = new TextView(this);
+                  title.setText("\u0646\u0632\u0651\u0644\u0647\u0627");
+                  title.setTextSize(30);
+                  title.setTextColor(Color.rgb(20, 90, 160));
+                  title.setGravity(Gravity.CENTER);
+                  root.addView(title);
+
+                  TextView hint = new TextView(this);
+                  hint.setText("\u0627\u0644\u0635\u0642 \u0631\u0627\u0628\u0637 \u0641\u064a\u062f\u064a\u0648 \u0645\u0628\u0627\u0634\u0631 (\u064a\u0646\u062a\u0647\u064a \u0628\u0640 mp4 \u0623\u0648 webm) \u0644\u0641\u064a\u062f\u064a\u0648 \u0645\u0644\u0643\u0643 \u0623\u0648 \u0639\u0646\u062f\u0643 \u062d\u0642\u0648\u0642\u0647.");
+                  hint.setTextSize(16);
+                  hint.setPadding(0, p, 0, p);
+                  hint.setGravity(Gravity.CENTER);
+                  root.addView(hint);
+
+                  input = new EditText(this);
+                  input.setHint("https://example.com/video.mp4");
+                  input.setSingleLine(false);
+                  input.setMinLines(2);
+                  root.addView(input);
+
+                  Button paste = new Button(this);
+                  paste.setText("\u0644\u0635\u0642 \u0645\u0646 \u0627\u0644\u062d\u0627\u0641\u0638\u0629");
+                  paste.setOnClickListener(new View.OnClickListener() {
+                      public void onClick(View v) {
+                          ClipboardManager cm = (ClipboardManager) getSystemService(Context.CLIPBOARD_SERVICE);
+                          if (cm != null && cm.hasPrimaryClip()) {
+                              ClipData d = cm.getPrimaryClip();
+                              if (d != null && d.getItemCount() > 0 && d.getItemAt(0).getText() != null) {
+                                  input.setText(d.getItemAt(0).getText().toString());
+                              }
+                          }
+                      }
+                  });
+                  root.addView(paste);
+
+                  Button go = new Button(this);
+                  go.setText("\u062a\u062d\u0645\u064a\u0644");
+                  go.setOnClickListener(new View.OnClickListener() {
+                      public void onClick(View v) { startDownload(input.getText().toString()); }
+                  });
+                  root.addView(go);
+
+                  status = new TextView(this);
+                  status.setTextSize(16);
+                  status.setPadding(0, p, 0, 0);
+                  status.setGravity(Gravity.CENTER);
+                  root.addView(status);
+
+                  setContentView(root);
+                  handleIntent(getIntent());
+              }@Override
+              protected void onNewIntent(Intent i) {
+                  super.onNewIntent(i);
+                  setIntent(i);
+                  handleIntent(i);
+              }
+
+              private void handleIntent(Intent i) {
+                  if (i != null && Intent.ACTION_SEND.equals(i.getAction())) {
+                      String t = i.getStringExtra(Intent.EXTRA_TEXT);
+                      if (t != null) input.setText(t);
+                  }
+              }
+
+              private void startDownload(String raw) {
+                  Matcher m = Pattern.compile("https?://\\S+").matcher(raw == null ? "" : raw);
+                  if (!m.find()) {
+                      status.setText("\u0645\u0641\u064a\u0634 \u0631\u0627\u0628\u0637 \u0635\u062d\u064a\u062d. \u0644\u0627\u0632\u0645 \u064a\u0628\u062f\u0623 \u0628\u0640 http \u0623\u0648 https");
+                      return;
+                  }
+                  String url = m.group();
+                  try {
+                      Uri uri = Uri.parse(url);
+                      String name = uri.getLastPathSegment();
+                      if (name == null || !name.contains(".")) {
+                          name = "video_" + System.currentTimeMillis() + ".mp4";
+                      }
+                      name = name.replaceAll("[^A-Za-z0-9._-]", "_");
+                      DownloadManager.Request r = new DownloadManager.Request(uri);
+                      r.setTitle(name);
+                      r.setNotificationVisibility(DownloadManager.Request.VISIBILITY_VISIBLE_NOTIFY_COMPLETED);
+                      r.setAllowedOverMetered(true);
+                      r.setAllowedOverRoaming(true);
+                      r.setDestinationInExternalPublicDir(Environment.DIRECTORY_MOVIES, "Nazzalha/" + name);
+                      DownloadManager dm = (DownloadManager) getSystemService(Context.DOWNLOAD_SERVICE);
+                      dm.enqueue(r);
+                      status.setText("\u0628\u062f\u0623 \u0627\u0644\u062a\u062d\u0645\u064a\u0644. \u0634\u0648\u0641 \u0627\u0644\u0625\u0634\u0639\u0627\u0631\u0627\u062a. \u0647\u062a\u0644\u0627\u0642\u064a\u0647 \u0641\u064a Movies/Nazzalha\n" + name);
+                      Toast.makeText(this, "OK", Toast.LENGTH_SHORT).show();
+                  } catch (Exception e) {
+                      status.setText("\u062d\u0635\u0644\u062a \u0645\u0634\u0643\u0644\u0629: " + e.getMessage());
+                  }
+              }
+          }
+          EOF
+      - name: Build APK
+        run: gradle --no-daemon assembleDebug
+      - name: Publish release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cp app/build/outputs/apk/debug/app-debug.apk Nazzalha.apk
+          gh release delete latest --yes --cleanup-tag || true
+          gh release create latest Nazzalha.apk --title "Nazzalha APK" --notes "Download Nazzalha.apk below, then install it."
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Nazzalha-apk
+          path: Nazzalha.apk
