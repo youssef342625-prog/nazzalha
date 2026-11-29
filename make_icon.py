@@ -83,7 +83,7 @@ def build(c):
         (WHT, path([(0.5, 0.04), (0.5, 0.38)], 0.06)),
         (WHT, path([(0.34, 0.24), (0.5, 0.40), (0.66, 0.24)], 0.06)),
     ]
-  bg, layers = build(CONCEPT)
+bg, layers = build(CONCEPT)
 S = 0.68 * N
 OX = (N - S) / 2
 OY = (N - S) / 2
