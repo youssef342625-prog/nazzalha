@@ -458,6 +458,7 @@ jobs:
           EOF
       - name: Download Arabic font
         run: mkdir -p app/src/main/assets && curl -fL -o app/src/main/assets/font.ttf https://raw.githubusercontent.com/google/fonts/main/ofl/tajawal/Tajawal-ExtraBold.ttf || true
+      - run: python3 make_icon.py 3
       - run: mkdir -p app/src/main/res/mipmap-xxxhdpi && cp icon-512.png app/src/main/res/mipmap-xxxhdpi/ic_launcher.png && sed -i 's|<application |<application android:icon="@mipmap/ic_launcher" |' app/src/main/AndroidManifest.xml
       - name: Build APK
         run: gradle --no-daemon assembleDebug
