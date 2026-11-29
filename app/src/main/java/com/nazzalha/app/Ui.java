@@ -377,6 +377,10 @@ public class Ui {
                 }).start();
             }
         }, 1900);
-        root = top;
+        top.removeView(splash);
+        FrameLayout outer = new FrameLayout(a);
+        outer.addView(AboutPage.wrap(a, top), new FrameLayout.LayoutParams(-1, -1));
+        outer.addView(splash, new FrameLayout.LayoutParams(-1, -1));
+        root = outer;
     }
 }
