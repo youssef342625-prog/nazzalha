@@ -237,63 +237,24 @@ jobs:
                   paste.setText("لصق من الحافظة");
                   paste.setOnClickListener(new View.OnClickListener() {
                       public void onClick(View v) {
-                          ClipboardManager cm = (ClipboardManager) getSystemService(Context.CLIPBOARD_SERVICE);
-                          if (cm != null && cm.hasPrimaryClip()) {
-                              ClipData d = cm.getPrimaryClip();
-                              if (d != null && d.getItemCount() > 0 && d.getItemAt(0).getText() != null) {
-                                  input.setText(d.getItemAt(0).getText().toString());
-                              }
-                          }
-                      }
-                  });
-                  root.addView(paste);
-                  go = new Button(this);
-                  go.setText("تحميل");
+                  Ui ui = Ui.build(this);
+                  input = ui.input;
+                  status = ui.status;
+                  typeGroup = ui.typeGroup;
+                  qualityGroup = ui.qualityGroup;
+                  go = ui.go;
+                  update = ui.update;
                   go.setOnClickListener(new View.OnClickListener() {
                       public void onClick(View v) {
                           startDownload(input.getText().toString());
                       }
                   });
-                  root.addView(go);
-
-                  update = new Button(this);
-                  update.setText("تحديث المحرك (لو يوتيوب وقف)");
                   update.setOnClickListener(new View.OnClickListener() {
                       public void onClick(View v) {
                           updateEngine();
                       }
                   });
-                  root.addView(update);
-
-                  status = new TextView(this);
-                  status.setTextSize(16);
-                  status.setPadding(0, p, 0, 0);
-                  status.setGravity(Gravity.CENTER);
-                  root.addView(status);
-                  TextView by = new TextView(this); by.setText("Made by Youssef"); by.setGravity(Gravity.CENTER | Gravity.BOTTOM); by.setTextColor(Color.GRAY); root.addView(by, new LinearLayout.LayoutParams(-1, 0, 1f));
-                  TextView dua = new TextView(this); dua.setText("ولا تستخدمه فيما لا يرضي الله"); dua.setGravity(Gravity.CENTER | Gravity.BOTTOM); dua.setTextColor(Color.GRAY); root.addView(dua, new LinearLayout.LayoutParams(-1, -2));
-
-                  AnimView anim = new AnimView(this);
-                  int ah = (int) (90 * getResources().getDisplayMetrics().density);
-                  root.addView(anim, 1, new LinearLayout.LayoutParams(-1, ah));
-                  input.getBackground().mutate().setTint(Color.BLACK);
-                  for (int i = 0; i < root.getChildCount(); i++) {
-                      View ch = root.getChildAt(i);
-                      if (ch instanceof Button) {
-                          ch.setBackgroundColor(Color.BLACK);
-                          ((Button) ch).setTextColor(Color.WHITE);
-                      }
-                      if (ch instanceof RadioGroup) {
-                          RadioGroup rg = (RadioGroup) ch;
-                          for (int j = 0; j < rg.getChildCount(); j++) {
-                              View rb = rg.getChildAt(j);
-                              if (rb instanceof RadioButton) {
-                                  ((RadioButton) rb).setButtonTintList(ColorStateList.valueOf(Color.BLACK));
-                              }
-                          }
-                      }
-                  }
-                  setContentView(root);
+                  setContentView(ui.root);
                   handleIntent(getIntent());
                   prepareEngine();
               }
@@ -568,6 +529,8 @@ jobs:
               }
           }
           EOF
+      - name: Download Arabic font
+        run: mkdir -p app/src/main/assets && curl -fL -o app/src/main/assets/font.ttf https://raw.githubusercontent.com/google/fonts/main/ofl/tajawal/Tajawal-ExtraBold.ttf || true
       - run: mkdir -p app/src/main/res/mipmap-xxxhdpi && cp icon-512.png app/src/main/res/mipmap-xxxhdpi/ic_launcher.png && sed -i 's|<application |<application android:icon="@mipmap/ic_launcher" |' app/src/main/AndroidManifest.xml
       - name: Build APK
         run: gradle --no-daemon assembleDebug
