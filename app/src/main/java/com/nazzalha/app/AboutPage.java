@@ -156,6 +156,11 @@ public class AboutPage {
         LinearLayout c1 = card(Ui.YEL, 0);
         c1.addView(tv(DEV_NAME, 32, 0xFF000000));
         c1.addView(tv(DEV_ROLE, 15, 0xCC000000));
+        TextView with = tv("شكر وتقدير", 13, 0xCC000000);
+        with.setPadding(0, dp(12), 0, 0);
+        c1.addView(with);
+        c1.addView(tv("omar mansour", 20, 0xFF000000));
+        c1.addView(tv("mohamed osama", 20, 0xFF000000));
         col.addView(c1, gap());
 
         LinearLayout c2 = card(Ui.CARD, Ui.LINE);
