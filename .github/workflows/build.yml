@@ -437,6 +437,8 @@ jobs:
                   runOnUiThread(new Runnable() {
                       public void run() {
                           if (status != null) status.setText(s);
+                          DlAnim.update(s);
+                          DlService.progress(MainActivity.this, s);
                       }
                   });
               }
