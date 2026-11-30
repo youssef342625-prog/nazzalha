@@ -399,6 +399,7 @@ public class Ui {
         HistoryPage.attach(a, outer, col);
         ThumbCard.attach(a, status, input);
         ClipRange.attach(a, status);
+        Theme.attach(a, status, input);
         DlAnim.attach(a, status);
         AutoPaste.attach(input);
         UpdateGate.attach(a, outer);
