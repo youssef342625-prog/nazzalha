@@ -347,10 +347,12 @@ jobs:
                               setStatus("فشل التحميل: " + msg(t));
                           } finally {
                               busy = false;
+                              HistoryStore.downloading = false;
                               runOnUiThread(new Runnable() {
                                   public void run() {
                                       go.setEnabled(true);
                                       getWindow().clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
+                                      if (!HistoryStore.pending.isEmpty()) startDownload(HistoryStore.pending.remove(0));
                                   }
                               });
                           }
