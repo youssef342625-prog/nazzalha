@@ -274,19 +274,29 @@ jobs:
                   }).start();
               }
               private void startDownload(String raw) {
-                  final String url = firstUrl(raw);
-                  if (url == null) {
+                  java.util.ArrayList<String> all = new java.util.ArrayList<String>();
+                  Matcher mm = URL_PATTERN.matcher(raw == null ? "" : raw);
+                  while (mm.find()) all.add(mm.group());
+                  if (all.isEmpty()) {
                       setStatus("مفيش رابط صحيح. لازم يبدأ بـ http أو https");
                       return;
                   }
                   if (busy) {
-                      setStatus("في عملية شغالة دلوقتي. استنى تخلص.");
+                      if (HistoryStore.downloading) {
+                          HistoryStore.pending.addAll(all);
+                          setStatus("اتضافت للطابور. في الطابور: " + HistoryStore.pending.size());
+                      } else {
+                          setStatus("في عملية شغالة دلوقتي. استنى تخلص.");
+                      }
                       return;
                   }
+                  final String url = all.get(0);
+                  for (int k = 1; k < all.size(); k++) HistoryStore.pending.add(all.get(k));
                   final int dlType = typeGroup.getCheckedRadioButtonId();
                   int qid = qualityGroup.getCheckedRadioButtonId();
                   final String h = qid == ID_Q360 ? "360" : qid == ID_Q1080 ? "1080" : "720";
                   busy = true;
+                  HistoryStore.downloading = true;
                   go.setEnabled(false);
                   getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
                   setStatus("جاري التحضير...");
