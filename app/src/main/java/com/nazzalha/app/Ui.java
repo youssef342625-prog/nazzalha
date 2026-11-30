@@ -31,7 +31,7 @@ import android.widget.TextView;
 
 public class Ui {
     static final int BG = 0xFF0B0B0C;
-    static final int YEL = 0xFFFFC21A;
+    static final int YEL = 0xFF22D3EE;
     static final int CARD = 0xFF151617;
     static final int LINE = 0xFF2E2F31;
     static final int WHITE = 0xFFF4F0E6;
@@ -182,7 +182,7 @@ public class Ui {
         b.setMinimumHeight(0);
         b.setPadding(dp(10), dp(12), dp(10), dp(12));
         StateListDrawable sl = new StateListDrawable();
-        sl.addState(new int[]{android.R.attr.state_pressed}, new CutDrawable(0xFF8A6A0C, lineColor, dp(12), dp(1.5f)));
+        sl.addState(new int[]{android.R.attr.state_pressed}, new CutDrawable(0xFF0E6F80, lineColor, dp(12), dp(1.5f)));
         sl.addState(new int[]{-android.R.attr.state_enabled}, new CutDrawable(0xFF3A3A3A, lineColor, dp(12), dp(1.5f)));
         sl.addState(new int[]{}, new CutDrawable(fill, lineColor, dp(12), dp(1.5f)));
         b.setBackground(sl);
