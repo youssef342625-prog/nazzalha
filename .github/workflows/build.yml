@@ -369,7 +369,7 @@ jobs:
                                   HistoryStore.add(MainActivity.this, done.getName());
                               }
                           } catch (Throwable t) {
-                              setStatus("فشل التحميل: " + msg(t));
+                              setStatus(CancelBtn.cancelled ? "اتلغى التحميل" : "فشل التحميل: " + msg(t));
                           } finally {
                               busy = false;
                               HistoryStore.downloading = false;
