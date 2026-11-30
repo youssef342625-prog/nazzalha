@@ -396,6 +396,7 @@ public class Ui {
 
             
         outer.addView(splash, new FrameLayout.LayoutParams(-1, -1));
+        HistoryPage.attach(a, outer, col);
         UpdateGate.attach(a, outer);
         root = outer;
     }
