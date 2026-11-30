@@ -397,6 +397,7 @@ public class Ui {
             
         outer.addView(splash, new FrameLayout.LayoutParams(-1, -1));
         HistoryPage.attach(a, outer, col);
+        ThumbCard.attach(a, status, input);
         ClipRange.attach(a, status);
         DlAnim.attach(a, status);
         AutoPaste.attach(input);
