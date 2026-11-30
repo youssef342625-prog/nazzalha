@@ -45,8 +45,15 @@ public class Theme {
             lab.setTextSize(13);
             box.addView(lab, new LinearLayout.LayoutParams(-2, -2));
             LinearLayout row = new LinearLayout(a);
-            for (final int col : COLORS) {
-                View v = new View(a);
+            for (final int col : COLORS) 
+                final float dd = d;
+                View v = new View(a) {
+                    @Override
+                    protected void onMeasure(int w, int h) {
+                        int sz = Math.min(MeasureSpec.getSize(w), (int) (38 * dd));
+                        setMeasuredDimension(sz, sz);
+                    }
+                };
                 GradientDrawable g = new GradientDrawable();
                 g.setShape(GradientDrawable.OVAL);
                 g.setColor(col);
