@@ -183,14 +183,13 @@ public class AboutPage {
         c3.addView(updateBtn, new LinearLayout.LayoutParams(-1, -2));
         col.addView(c3, gap());
 
-        Button src = button("الكود على GitHub");
-        src.setOnClickListener(new View.OnClickListener() {
-            public void onClick(View v) {
-                open(REPO_URL);
-            }
-        });
-        col.addView(src, gap());
-
+        String contact = "واتساب: 01121631594";
+        LinearLayout c4 = card(Ui.CARD, Ui.LINE);
+        c4.addView(tv("المشاكل والشكاوي", 15, Ui.YEL));
+        TextView issueText = tv("لو واجهتك أي مشكلة في التطبيق، صوّر الشاشة وابعتها لي." + (contact.length() > 0 ? "\n" + contact : ""), 16, Ui.WHITE);
+        issueText.setPadding(0, dp(6), 0, 0);
+        c4.addView(issueText);
+        col.addView(c4, gap());
         View spacer = new View(act);
         col.addView(spacer, new LinearLayout.LayoutParams(-1, 0, 1f));
         TextView by = tv("Made by Youssef", 13, Ui.GRAY);
