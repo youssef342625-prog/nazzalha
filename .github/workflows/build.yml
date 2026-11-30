@@ -310,6 +310,7 @@ jobs:
                   busy = true;
                   HistoryStore.downloading = true;
                   DlService.start(MainActivity.this);
+                  CancelBtn.cancelled = false;
                   go.setEnabled(false);
                   getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
                   setStatus("جاري التحضير...");
