@@ -342,6 +342,7 @@ jobs:
                                   setStatus("بنحفظ الملف...");
                                   String where = publish(done);
                                   setStatus("تم. الملف في " + where + "\n" + done.getName());
+                                  HistoryStore.add(MainActivity.this, done.getName());
                               }
                           } catch (Throwable t) {
                               setStatus("فشل التحميل: " + msg(t));
