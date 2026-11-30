@@ -381,7 +381,11 @@ public class Ui {
         }, 1900);
         top.removeView(splash);
         FrameLayout outer = new FrameLayout(a);
-        outer.addView(AboutPage.wrap(a, top), new FrameLayout.LayoutParams(-1, -1));
+        LinearLayout tabs = (LinearLayout) AboutPage.wrap(a, top);
+        YtPage.attach(a, tabs, input);
+        outer.addView(tabs, new FrameLayout.LayoutParams(-1, -1));
+
+            
         outer.addView(splash, new FrameLayout.LayoutParams(-1, -1));
         root = outer;
     }
