@@ -296,6 +296,15 @@ public class Ui {
         gp.setMargins(dp(5), 0, 0, 0);
         row.addView(go, gp);
         row.addView(paste, new LinearLayout.LayoutParams(0, -2, 1f));
+        Button photo = btn("صورة", 0x33000000, 0, Color.BLACK, 16);
+        photo.setOnClickListener(new View.OnClickListener() {
+            public void onClick(View v) {
+                PhotoDl.start(act, input, status);
+            }
+        });
+        LinearLayout.LayoutParams pp = new LinearLayout.LayoutParams(0, -2, 1f);
+        pp.setMargins(0, 0, dp(5), 0);
+        row.addView(photo, pp);
         c1.addView(row, new LinearLayout.LayoutParams(-1, -2));
         col.addView(c1, new LinearLayout.LayoutParams(-1, -2));
 
