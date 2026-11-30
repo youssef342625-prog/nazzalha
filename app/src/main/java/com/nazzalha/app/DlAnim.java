@@ -151,7 +151,7 @@ public class DlAnim extends View {
             clip.addRoundRect(box, rad, rad, Path.Direction.CW);
             c.save();
             c.clipPath(clip);
-            p.setShader(new LinearGradient(fx, 0, fx + fw, 0, 0xFF0FA3BB, Ui.YEL, Shader.TileMode.CLAMP));
+            p.setShader(new LinearGradient(fx, 0, fx + fw, 0, Theme.dark(Ui.YEL), Ui.YEL, Shader.TileMode.CLAMP));
             c.drawRect(box, p);
             p.setShader(null);
             p.setColor(0x33FFFFFF);
