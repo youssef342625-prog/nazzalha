@@ -366,7 +366,7 @@ jobs:
                                   public void run() {
                                       go.setEnabled(true);
                                       getWindow().clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
-                                      if (!HistoryStore.pending.isEmpty()) startDownload(HistoryStore.pending.remove(0));
+                                      if (!HistoryStore.pending.isEmpty()) startDownload(HistoryStore.pending.remove(0)); else DlService.stop(MainActivity.this);
                                   }
                               });
                           }
