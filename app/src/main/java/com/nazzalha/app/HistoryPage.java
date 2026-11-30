@@ -122,7 +122,7 @@ public class HistoryPage {
                         Intent in = mm.startsWith("image/") ? new Intent(Intent.ACTION_VIEW) : new Intent(act, PlayerActivity.class);
                         in.setDataAndType(u, mm);
                         in.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
-                        act.startActivity(in); ty(in);
+                        act.startActivity(in);
                     } catch (Throwable t) {
                         Toast.makeText(act, "مفيش تطبيق يفتح الملف ده", Toast.LENGTH_SHORT).show();
                     }
