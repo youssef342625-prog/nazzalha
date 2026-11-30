@@ -449,6 +449,7 @@ jobs:
                       public void run() {
                           if (status != null) status.setText(s);
                           DlAnim.update(s);
+                          ThumbCard.update(s);
                           DlService.progress(MainActivity.this, s);
                       }
                   });
