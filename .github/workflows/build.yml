@@ -191,7 +191,7 @@ jobs:
 
               @Override
               public void onBackPressed() {
-                  if (!YtPage.goBack()) super.onBackPressed();
+                  if (!HistoryPage.back() && !YtPage.goBack()) super.onBackPressed();
               }
 
               @Override
