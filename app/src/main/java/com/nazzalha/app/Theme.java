@@ -64,8 +64,9 @@ public class Theme {
                         a.recreate();
                     }
                 });
-                LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams((int) (34 * d), (int) (34 * d));
-                lp.rightMargin = (int) (10 * d);
+                LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(0, -2, 1f);
+                lp.rightMargin = (int) (4 * d);
+
                 row.addView(v, lp);
             }
             LinearLayout.LayoutParams lr = new LinearLayout.LayoutParams(-1, -2);
