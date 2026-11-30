@@ -300,6 +300,7 @@ jobs:
                   final String h = qid == ID_Q360 ? "360" : qid == ID_Q1080 ? "1080" : "720";
                   busy = true;
                   HistoryStore.downloading = true;
+                  DlService.start(MainActivity.this);
                   go.setEnabled(false);
                   getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
                   setStatus("جاري التحضير...");
