@@ -204,7 +204,10 @@ jobs:
               private void handleIntent(Intent i) {
                   if (i != null && Intent.ACTION_SEND.equals(i.getAction())) {
                       String t = i.getStringExtra(Intent.EXTRA_TEXT);
-                      if (t != null) input.setText(t);
+                      if (t != null) {
+                          input.setText(t);
+                          YtPage.showDownload();
+                      }
                   }
               }
 
