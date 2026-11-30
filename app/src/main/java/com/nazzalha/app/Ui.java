@@ -396,6 +396,7 @@ public class Ui {
 
             
         outer.addView(splash, new FrameLayout.LayoutParams(-1, -1));
+        UpdateGate.attach(a, outer);
         root = outer;
     }
 }
