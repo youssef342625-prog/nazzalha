@@ -45,7 +45,7 @@ public class Theme {
             lab.setTextSize(13);
             box.addView(lab, new LinearLayout.LayoutParams(-2, -2));
             LinearLayout row = new LinearLayout(a);
-            for (final int col : COLORS) 
+            for (final int col : COLORS) {
                 final float dd = d;
                 View v = new View(a) {
                     @Override
