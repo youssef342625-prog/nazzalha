@@ -331,6 +331,7 @@ jobs:
                               }
                               req.addOption("--no-mtime");
                               req.addOption("--no-playlist");
+                              if (sec != null) req.addOption("--download-sections", sec);
                               YoutubeDL.getInstance().execute(req, "nazzalha", new Function3<Float, Long, String, Unit>() {
                               @Override
                                   public Unit invoke(Float progress, Long eta, String line) {
