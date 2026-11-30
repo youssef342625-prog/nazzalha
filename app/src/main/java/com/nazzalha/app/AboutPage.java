@@ -241,41 +241,66 @@ public class AboutPage {
         });
     }
 
+    private String fetch(String u) throws Exception {
+        HttpURLConnection c = (HttpURLConnection) new URL(u).openConnection();
+        c.setConnectTimeout(10000);
+        c.setReadTimeout(10000);
+        c.setRequestProperty("User-Agent", "Mozilla/5.0 (Linux; Android) Nazzalha");
+        int code = c.getResponseCode();
+        if (code != 200) throw new Exception("HTTP " + code);
+        BufferedReader br = new BufferedReader(new InputStreamReader(c.getInputStream(), "UTF-8"));
+        StringBuilder sb = new StringBuilder();
+        String line;
+        while ((line = br.readLine()) != null) sb.append(line).append('\n');
+        br.close();
+        return sb.toString();
+    }
+
     private void checkUpdate() {
         updateText.setText("جاري الفحص...");
         new Thread(new Runnable() {
             public void run() {
-                try {
-                    HttpURLConnection c = (HttpURLConnection) new URL(API_URL).openConnection();
-                    c.setConnectTimeout(10000);
-                    c.setReadTimeout(10000);
-                    c.setRequestProperty("Accept", "application/vnd.github+json");
-                    c.setRequestProperty("User-Agent", "Nazzalha");
-                    BufferedReader br = new BufferedReader(new InputStreamReader(c.getInputStream(), "UTF-8"));
-                    StringBuilder sb = new StringBuilder();
-                    String line;
-                    while ((line = br.readLine()) != null) sb.append(line);
-                    br.close();
-                    String body = sb.toString();
-                    Matcher m = Pattern.compile("Nazzalha ([0-9.]+) \\(code ([0-9]+)\\)").matcher(body);
-                    if (!m.find()) {
-                        setUpdate("مقدرتش أعرف آخر إصدار.", false);
+                String[] urls = {
+                        API_URL,
+                        "https://github.com/" + REPO + "/releases/tag/latest",
+                        "https://raw.githubusercontent.com/" + REPO + "/main/.github/workflows/build.yml"
+                };
+                String err = "";
+                for (int i = 0; i < urls.length; i++) {
+                    try {
+                        String body = fetch(urls[i]);
+                        String rName = null;
+                        int rCode = -1;
+                        Matcher m = Pattern.compile("Nazzalha ([0-9.]+) \\(code ([0-9]+)\\)").matcher(body);
+                        if (m.find()) {
+                            rName = m.group(1);
+                            rCode = Integer.parseInt(m.group(2));
+                        } else {
+                            Matcher m2 = Pattern.compile("versionCode ([0-9]+)\\s+versionName '([0-9.]+)'").matcher(body);
+                            if (m2.find()) {
+                                rCode = Integer.parseInt(m2.group(1));
+                                rName = m2.group(2);
+                            }
+                        }
+                        if (rName == null) {
+                            err = "no version found";
+                            continue;
+                        }
+                        if (rCode > localCode) {
+                            setUpdate("في تحديث جديد: v" + rName + ". نزّله وثبّته فوق القديم.", true);
+                        } else {
+                            setUpdate("أنت على آخر إصدار.", false);
+                        }
                         return;
+                    } catch (Throwable t) {
+                        err = t.getClass().getSimpleName() + " " + t.getMessage();
                     }
-                    String rName = m.group(1);
-                    int rCode = Integer.parseInt(m.group(2));
-                    if (rCode > localCode) {
-                        setUpdate("في تحديث جديد: v" + rName + ". نزّله وثبّته فوق القديم.", true);
-                    } else {
-                        setUpdate("أنت على آخر إصدار.", false);
-                    }
-                } catch (Throwable t) {
-                    setUpdate("مقدرتش أفحص التحديث. اتأكد من النت.", false);
                 }
+                if (err.length() > 70) err = err.substring(0, 70);
+                setUpdate("مقدرتش أفحص التحديث.\n" + err, false);
             }
         }).start();
     }
-
     // Puts the download page and the About page together with a bottom tab bar.
     public static View wrap(final Activity a, View download) {
         AboutPage ap = new AboutPage(a);
