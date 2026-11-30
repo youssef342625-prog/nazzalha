@@ -337,10 +337,10 @@ jobs:
                               req.addOption("--no-mtime");
                               req.addOption("--no-playlist");
                               if (sec != null) req.addOption("--download-sections", sec);
+                              if (CancelBtn.cancelled) throw new Exception("cancel");
                               YoutubeDL.getInstance().execute(req, "nazzalha", new Function3<Float, Long, String, Unit>() {
                               @Override
-                                  if (CancelBtn.cancelled) throw new Exception("cancel");
-                              YoutubeDL.getInstance().execute(req, "nazzalha", new Function3<Float, Long, String, Unit>() {
+                                  public Unit invoke(Float progress, Long eta, String line) {
                                       int pc = progress == null ? 0 : Math.round(progress);
                                       String txt = "التحميل: " + pc + "%";
                                       if (eta != null && eta > 0) txt = txt + " - باقي " + eta + " ث";
