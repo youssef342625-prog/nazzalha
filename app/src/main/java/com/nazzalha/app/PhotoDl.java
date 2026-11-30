@@ -92,6 +92,7 @@ String name = "photo_" + System.currentTimeMillis() + ext(type);
             os.write(data);
             os.flush();
             os.close();
+            HistoryStore.add(a, name);
             return "الصور/Nazzalha";
         }
         File dir = new File(Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_PICTURES), "Nazzalha");
