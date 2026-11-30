@@ -450,6 +450,7 @@ jobs:
                           if (status != null) status.setText(s);
                           DlAnim.update(s);
                           ThumbCard.update(s);
+                          CancelBtn.update(s);
                           DlService.progress(MainActivity.this, s);
                       }
                   });
