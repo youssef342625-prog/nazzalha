@@ -214,6 +214,16 @@ jobs:
                       public void run() {
                           try {
                               ensureEngine();
+                              if (!busy) {
+                                  busy = true;
+                                  setStatus("جاري تحديث المحرك...");
+                                  try {
+                                      YoutubeDL.getInstance().updateYoutubeDL(getApplicationContext(), YoutubeDL.UpdateChannel._STABLE);
+                                  } catch (Throwable ignored) {
+                                  } finally {
+                                      busy = false;
+                                  }
+                              }
                               setStatus("جاهز. الصق الرابط واضغط تحميل.");
                           } catch (Throwable t) {
                               setStatus("المحرك مشتغلش: " + msg(t));
