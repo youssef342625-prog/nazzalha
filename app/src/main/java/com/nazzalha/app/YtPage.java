@@ -160,6 +160,11 @@ public class YtPage {
         });
     }
 
+    // Called when a link is shared into the app: show the download page.
+    public static void showDownload() {
+        if (switchToDownload != null) switchToDownload.performClick();
+    }
+
     // Called from MainActivity.onBackPressed. true = handled here.
     public static boolean goBack() {
         if (!ytVisible) return false;
