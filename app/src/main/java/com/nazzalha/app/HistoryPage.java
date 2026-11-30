@@ -118,10 +118,11 @@ public class HistoryPage {
                         return;
                     }
                     try {
-                        Intent in = new Intent(Intent.ACTION_VIEW);
-                        in.setDataAndType(u, HistoryStore.mime(name));
+                       String mm = HistoryStore.mime(name);
+                        Intent in = mm.startsWith("image/") ? new Intent(Intent.ACTION_VIEW) : new Intent(act, PlayerActivity.class);
+                        in.setDataAndType(u, mm);
                         in.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
-                        act.startActivity(in);
+                        act.startActivity(in); ty(in);
                     } catch (Throwable t) {
                         Toast.makeText(act, "مفيش تطبيق يفتح الملف ده", Toast.LENGTH_SHORT).show();
                     }
