@@ -31,7 +31,7 @@ import android.widget.TextView;
 
 public class Ui {
     static final int BG = 0xFF0B0B0C;
-    static final int YEL = 0xFF22D3EE;
+    static int YEL = 0xFF22D3EE;
     static final int CARD = 0xFF151617;
     static final int LINE = 0xFF2E2F31;
     static final int WHITE = 0xFFF4F0E6;
