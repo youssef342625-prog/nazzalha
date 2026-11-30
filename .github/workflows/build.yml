@@ -302,6 +302,11 @@ jobs:
                   final int dlType = typeGroup.getCheckedRadioButtonId();
                   int qid = qualityGroup.getCheckedRadioButtonId();
                   final String h = qid == ID_Q360 ? "360" : qid == ID_Q1080 ? "1080" : "720";
+                  final String sec = ClipRange.section();
+                  if (sec != null && sec.equals("!")) {
+                      setStatus("وقت القص غلط. اكتب مثلا 1:30 في (من) و 2:45 في (إلى)، والنهاية لازم تكون بعد البداية");
+                      return;
+                  }
                   busy = true;
                   HistoryStore.downloading = true;
                   DlService.start(MainActivity.this);
