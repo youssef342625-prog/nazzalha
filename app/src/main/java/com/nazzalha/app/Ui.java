@@ -240,7 +240,9 @@ public class Ui {
         head.setGravity(Gravity.CENTER_VERTICAL);
         FrameLayout badge = new FrameLayout(a);
         badge.setBackground(new CutDrawable(YEL, 0, dp(8), 0));
-        badge.addView(new DownView(a, Color.BLACK, false), new FrameLayout.LayoutParams(dp(30), dp(30), Gravity.CENTER));
+        badge.addView(new DownView(a, Color.BLACK, true), new FrameLayout.LayoutParams(dp(30), dp(30), Gravity.CENTER));
+
+    
         head.addView(badge, new LinearLayout.LayoutParams(dp(46), dp(46)));
         TextView name = tv("نزّلها", 28, WHITE);
         name.setPadding(dp(12), 0, dp(12), 0);
