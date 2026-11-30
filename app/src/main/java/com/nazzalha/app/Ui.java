@@ -50,6 +50,7 @@ public class Ui {
     private float d;
 
     public static Ui build(Activity a) {
+        Theme.load(a);
         Ui u = new Ui();
         u.make(a);
         return u;
