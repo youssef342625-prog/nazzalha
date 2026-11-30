@@ -68,7 +68,7 @@ public class Theme {
                 lp.rightMargin = (int) (10 * d);
                 row.addView(v, lp);
             }
-            LinearLayout.LayoutParams lr = new LinearLayout.LayoutParams(-2, -2);
+            LinearLayout.LayoutParams lr = new LinearLayout.LayoutParams(-1, -2);
             lr.topMargin = (int) (6 * d);
             box.addView(row, lr);
             LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(-1, -2);
