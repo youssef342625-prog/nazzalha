@@ -187,6 +187,11 @@ jobs:
               }
 
               @Override
+              public void onBackPressed() {
+                  if (!YtPage.goBack()) super.onBackPressed();
+              }
+
+              @Override
               protected void onNewIntent(Intent i) {
                   super.onNewIntent(i);
                   setIntent(i);
