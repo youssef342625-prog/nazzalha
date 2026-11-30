@@ -400,7 +400,9 @@ public class Ui {
         HistoryPage.attach(a, outer, col);
         ThumbCard.attach(a, status, input);
         ClipRange.attach(a, status);
+        QualityPick.attach(a, status, input);
         Theme.attach(a, status, input);
+        CancelBtn.attach(a, status);
         DlAnim.attach(a, status);
         AutoPaste.attach(input);
         UpdateGate.attach(a, outer);
