@@ -51,8 +51,8 @@ jobs:
                   applicationId 'com.nazzalha.app'
                   minSdk 24
                   targetSdk 34
-                  versionCode 17
-                  versionName '5.2'
+                  versionCode 18
+                  versionName '5.3'
                   ndk { abiFilters 'arm64-v8a' }
               }
               signingConfigs {
@@ -317,6 +317,13 @@ jobs:
                   new Thread(new Runnable() {
                       public void run() {
                           try {
+                              if (dlType != ID_AUDIO && PhotoPost.download(MainActivity.this, url, new PhotoPost.Say() {
+                                  public void say(String s) {
+                                      setStatus(s);
+                                  }
+                              })) {
+                                  return;
+                              }
                               ensureEngine();
                               File base = getExternalFilesDir(null);
                               if (base == null) base = getFilesDir();
@@ -335,6 +342,8 @@ jobs:
                                   req.addOption("-f", "bv*[height<=" + h + "]+ba/b[height<=" + h + "]/b");
                                   req.addOption("--merge-output-format", "mp4");
                               }
+                              req.addOption("--embed-thumbnail");
+                              req.addOption("-i");
                               req.addOption("--no-mtime");
                               req.addOption("--no-playlist");
                               if (sec != null) req.addOption("--download-sections", sec);
